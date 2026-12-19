@@ -6,6 +6,10 @@ LIB_GWNUM = ../../framework/gwnum/linux64/gwnum.a
 COMPOBJS_COMMON = md5.o arithmetic.o arith_gwnum.o arith_ref.o group.o giant.o lucas.o config.o inputnum.o integer.o logging.o file.o container.o task.o exp.o fermat.o order.o pocklington.o lucasmul.o morrison.o proof.o testing.o support.o batch.o abc_parser.o
 COMPOBJS   = $(COMPOBJS_COMMON) prst.o
 
+# Opt-in CPU reference DWT arithmetic ("make dwtref"), not part of the default build
+DWTREF_EXE  = prst-dwtref
+DWTREF_OBJS = dwt_layout.o arith_dwtref.o
+
 # Source directories
 
 VPATH     = ..:../../framework:../../framework/arithmetic
@@ -30,5 +34,14 @@ all: $(EXE)
 $(EXE): $(COMPOBJS)
 	$(CC) -o $@ $(COMPOBJS) $(LIB_GWNUM) $(DUMMY2) $(LIBS2)
 
+dwtref: $(DWTREF_EXE)
+
+$(DWTREF_EXE): $(COMPOBJS) $(DWTREF_OBJS)
+	$(CC) -o $@ $(COMPOBJS) $(DWTREF_OBJS) $(LIB_GWNUM) $(DUMMY2) $(LIBS2)
+
+$(DWTREF_OBJS): CXXFLAGS += -DARITH_DWT_REF
+
+.PHONY: all dwtref clean
+
 clean:
-	rm -f $(EXE) $(COMPOBJS)
+	rm -f $(EXE) $(COMPOBJS) $(DWTREF_EXE) $(DWTREF_OBJS)
