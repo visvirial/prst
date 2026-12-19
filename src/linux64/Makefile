@@ -10,6 +10,10 @@ COMPOBJS   = $(COMPOBJS_COMMON) prst.o
 DWTREF_EXE  = prst-dwtref
 DWTREF_OBJS = dwt_layout.o arith_dwtref.o
 
+# Opt-in differential test of dwtref against GMP and gwnum ("make dwt-test")
+DWTTEST_EXE  = test_dwt
+DWTTEST_OBJS = test_dwt.o arithmetic.o arith_gwnum.o arith_ref.o giant.o integer.o
+
 # Source directories
 
 VPATH     = ..:../../framework:../../framework/arithmetic
@@ -41,7 +45,15 @@ $(DWTREF_EXE): $(COMPOBJS) $(DWTREF_OBJS)
 
 $(DWTREF_OBJS): CXXFLAGS += -DARITH_DWT_REF
 
-.PHONY: all dwtref clean
+dwt-test: $(DWTTEST_EXE)
+
+$(DWTTEST_EXE): $(DWTTEST_OBJS) $(DWTREF_OBJS)
+	$(CC) -o $@ $(DWTTEST_OBJS) $(DWTREF_OBJS) $(LIB_GWNUM) $(DUMMY2) $(LIBS2)
+
+test_dwt.o: ../../framework/arithmetic/test/test_dwt.cpp
+	$(CXX) $(CXXFLAGS) -DARITH_DWT_REF -c -o $@ $<
+
+.PHONY: all dwtref dwt-test clean
 
 clean:
-	rm -f $(EXE) $(COMPOBJS) $(DWTREF_EXE) $(DWTREF_OBJS)
+	rm -f $(EXE) $(COMPOBJS) $(DWTREF_EXE) $(DWTREF_OBJS) $(DWTTEST_EXE) test_dwt.o
