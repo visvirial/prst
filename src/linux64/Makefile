@@ -28,6 +28,10 @@ CUDA_OBJS  = dwt_layout.o arith_cuda.o dwt_kernels.o fft_cufft.o
 CUDA_LIBS  = -no-pie -static-libstdc++ -static-libgcc -L$(CUDA_PATH)/lib64 -lcudart_static -Wl,-Bstatic -lgmp -Wl,-Bdynamic -ldl -lrt -lpthread -lm
 CUDA_DIR   = ../../framework/arithmetic/cuda
 
+# Opt-in differential test of the cuda arithmetic against GMP, dwtref and gwnum ("make cuda-test")
+CUDATEST_EXE  = test_cuda
+CUDATEST_OBJS = test_cuda.o arithmetic.o arith_gwnum.o arith_ref.o giant.o integer.o arith_dwtref.o dwt_layout.o arith_cuda.o dwt_kernels.o fft_cufft.o
+
 # Source directories
 
 VPATH     = ..:../../framework:../../framework/arithmetic
@@ -81,7 +85,15 @@ dwt_kernels.o: $(CUDA_DIR)/dwt_kernels.cu $(CUDA_DIR)/dwt_engine.h
 fft_cufft.o: $(CUDA_DIR)/fft_cufft.cu $(CUDA_DIR)/dwt_engine.h
 	$(NVCC) $(NVCCFLAGS) -c -o $@ $<
 
-.PHONY: all dwtref dwt-test cuda clean
+cuda-test: $(CUDATEST_EXE)
+
+$(CUDATEST_EXE): $(CUDATEST_OBJS)
+	$(CXX) -o $@ $(CUDATEST_OBJS) $(LIB_GWNUM) $(DUMMY2) $(CUDA_LIBS)
+
+test_cuda.o: ../../framework/arithmetic/test/test_dwt.cpp $(CUDA_DIR)/dwt_engine.h
+	$(CXX) $(CXXFLAGS) -DARITH_DWT_REF -DARITH_CUDA -c -o $@ $<
+
+.PHONY: all dwtref dwt-test cuda cuda-test clean
 
 clean:
-	rm -f $(EXE) $(COMPOBJS) $(DWTREF_EXE) $(DWTREF_OBJS) $(DWTTEST_EXE) test_dwt.o $(CUDA_EXE) $(CUDA_OBJS)
+	rm -f $(EXE) $(COMPOBJS) $(DWTREF_EXE) $(DWTREF_OBJS) $(DWTTEST_EXE) test_dwt.o $(CUDA_EXE) $(CUDA_OBJS) $(CUDATEST_EXE) test_cuda.o
