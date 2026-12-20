@@ -4,4 +4,8 @@
 /src/mac64/MacOSX10.13.sdk/
 /src/mac64/*.o
 /src/mac64/prst
-/src/mac64/prst_boinc
+/src/mac64/prst_boinc/src/linux64/prst-dwtref
+/src/linux64/test_dwt
+/src/linux64/prst-cuda
+/src/linux64/test_cuda
+cuda-calibration.txt
